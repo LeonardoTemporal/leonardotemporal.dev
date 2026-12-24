@@ -41,12 +41,15 @@ Consultar el trabajo de Leonardo y obtener la versión general del CV correspond
 - **WEB-29** [NFR] EL SISTEMA DEBE alinear al mismo margen el menú, los títulos y las secciones entre 320 y 3440 píxeles de ancho.
 - **WEB-30** EL SISTEMA DEBE mostrar en un teléfono el efecto completo de la portada junto a su interruptor y sus cifras, sin tener que desplazarse entre ellos.
 - **WEB-31** CUANDO un visitante pasa el cursor sobre los puntos de la portada, EL SISTEMA DEBE apartarlos justo donde está el cursor.
+- **WEB-32** EL SISTEMA DEBE mostrar los productos en un teléfono como puntos separados, con la onda unida y con las dos ondas.
 
 ## Fuera de alcance
 
 Captar datos u operar sistemas comerciales.
 
 ## Historial
+
+24/12/2026 · WEB-32: en el teléfono los puntos se juntaban hasta parecer líneas en los extremos y en la onda azul.
 
 24/12/2026 · WEB-31: los puntos se apartaban unos 44 píxeles por encima del cursor.
 

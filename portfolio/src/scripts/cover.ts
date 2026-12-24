@@ -2,40 +2,53 @@ import { createField, groups, held, total, type Dot, type Layout } from "./field
 
 const peak = (distance: number, width: number) => Math.exp(-((distance / width) ** 2));
 
-/** A relief behind the name. The cases for a person come off it as a smaller wave beside the name, with the accepted failures in a row under them. On a phone, where side by side would squeeze both, they part one above the other. */
+const ripple = (u: number, v: number) => 9 * Math.sin(11 * u + 5 * v);
+type Hill = [height: number, centre: number, lean: number, width: number];
+
+/** A wave across the whole width whose dots are about as far apart along it as down it. The hills lean little, since a steep lean folds the wave and joins its dots into lines. */
+function sheet(count: number, rows: number, width: number, top: number, height: number, thick: number, hills: Hill[], swell: number, near = 0): Dot[] {
+  const columns = Math.ceil(count / rows);
+  return Array.from({ length: count }, (_, i): Dot => {
+    const u = Math.floor(i / rows) / (columns - 1), v = (i % rows) / (rows - 1);
+    const rise = hills.reduce((sum, [tall, centre, lean, wide]) => sum + tall * peak(u - centre - lean * v, wide), 0);
+    return { x: width * u * (.94 + .06 * v), y: top + height * (1 - thick + thick * v - (.98 - thick) * rise) + ripple(u, v) * swell, depth: near + (1 - near) * v };
+  });
+}
+
+/** On a phone, side by side would squeeze both waves: they part one above the other, with the accepted failures in a row under them. */
+function stacked(width: number, top: number, height: number, edge: number): Layout {
+  return {
+    from: sheet(total, 46, width, top, height * .94, .56, [[.95, .38, .08, .24], [.60, 1, -.05, .20]], 1),
+    to: [
+      ...sheet(groups[0], 30, width, top, height * .58, .56, [[.95, .34, .08, .25], [.55, 1, -.05, .20]], .4),
+      ...sheet(held, 19, width, top + height * .57, height * .34, .60, [[.90, .64, .06, .25], [.45, 0, .04, .20]], .3, .35),
+      ...Array.from({ length: groups[3] }, (_, i): Dot => ({ x: edge + (i + .5) * (width - 2 * edge) / groups[3], y: top + height * .97, depth: 1 })),
+    ],
+    size: Math.min(2.6, .36 * Math.sqrt(width * height / total)),
+  };
+}
+
+/** A relief behind the name. The cases for a person come off it as a smaller wave beside the name, with the accepted failures in a row under them. */
 function relief(cover: HTMLElement, canvas: HTMLCanvasElement): Layout {
   const origin = canvas.getBoundingClientRect(), stage = cover.querySelector(".stage")!.getBoundingClientRect(), study = cover.querySelector(".study")!.getBoundingClientRect();
   const lines = Array.from(cover.querySelectorAll("h1 .line"), line => line.getBoundingClientRect());
   const narrow = stage.top >= lines[1].bottom - 1, width = origin.width, edge = stage.left - origin.left;
   const top = (narrow ? stage.top : lines[0].top) - origin.top, height = stage.bottom - origin.top - top;
-  const area = narrow ? { x: 0, y: top, w: width, h: height * .92 } : { x: edge * .8, y: top, w: width - edge * 1.6, h: height };
-  const rows = narrow ? 70 : 58, columns = Math.ceil(total / rows), first = Math.floor(groups[0] / rows);
-  const ripple = (u: number, v: number) => 9 * Math.sin(11 * u + 5 * v);
+  if (narrow) return stacked(width, top, height, edge);
+  const area = { x: edge * .8, y: top, w: width - edge * 1.6, h: height };
+  const rows = 58, columns = Math.ceil(total / rows), first = Math.floor(groups[0] / rows);
   const from = Array.from({ length: total }, (_, i): Dot => {
     const u = Math.floor(i / rows) / (columns - 1), v = (i % rows) / (rows - 1);
-    const rise = narrow
-      ? .95 * peak(u - .34 - .24 * v, .23) + .60 * peak(u - 1 + .10 * v, .18)
-      : .95 * peak(u - .40 - .22 * v, .17) + .62 * peak(u - .95 + .12 * v, .12) + .34 * peak(u - .04 + .05 * v, .13);
+    const rise = .95 * peak(u - .40 - .22 * v, .17) + .62 * peak(u - .95 + .12 * v, .12) + .34 * peak(u - .04 + .05 * v, .13);
     return { x: area.x + area.w * u * (.90 + .10 * v), y: area.y + area.h * (.52 + .44 * v - .50 * rise) + ripple(u, v), depth: v };
   });
-  const size = 3.5 * (narrow ? .62 : Math.min(1.8, .62 + width / 3200));
+  const size = 3.5 * Math.min(1.8, .62 + width / 3200);
   let wrong = 0;
-  if (narrow) {
-    const to = from.map((_, i): Dot => {
-      if (i >= total - groups[3]) return { x: edge + (wrong++ + .5) * (width - 2 * edge) / groups[3], y: top + height * .97, depth: 1 };
-      const kept = i < groups[0], u = kept ? Math.floor(i / rows) / first : (Math.floor(i / rows) - first) / (columns - 1 - first), v = (i % rows) / (rows - 1);
-      const rise = kept ? .95 * peak(u - .30 - .24 * v, .24) + .55 * peak(u - 1 + .10 * v, .19) : .90 * peak(u - .62 - .20 * v, .24) + .45 * peak(u + .02 - .08 * v, .20);
-      return { x: width * u * (.90 + .10 * v), y: top + height * (kept ? .60 * (.50 + .46 * v - .50 * rise) : .56 + .35 * (.50 + .46 * v - .46 * rise)) + ripple(u, v) * .4, depth: kept ? v : .35 + .65 * v };
-    });
-    return { from, to, size };
-  }
   const left = Math.max(...lines.map(line => line.right)) - origin.left + edge * .9;
   const wide = width - edge - left, tall = Math.max(140, study.top - origin.top - top - 64);
   const to = from.map((dot, i): Dot => {
     if (i < groups[0]) return { ...dot, x: area.x + (dot.x - area.x) * .955 };
-    if (i >= total - groups[3]) {
-      return { x: left + (wrong++ + .5) * wide / groups[3], y: top + tall + 22, depth: 1 };
-    }
+    if (i >= total - groups[3]) return { x: left + (wrong++ + .5) * wide / groups[3], y: top + tall + 22, depth: 1 };
     const u = (Math.floor(i / rows) - first) / (columns - 1 - first), v = (i % rows) / (rows - 1);
     const rise = .92 * peak(u - .30 - .24 * v, .24) + .66 * peak(u - 1 + .10 * v, .20);
     return { x: left + wide * (u * (.86 + .14 * v) + .06 * v * (1 - u)), y: top + tall * (.50 + .46 * v - .44 * rise) + ripple(u, v) * .5, depth: .4 + .6 * v };

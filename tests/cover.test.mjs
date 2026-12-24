@@ -178,3 +178,43 @@ test("WEB-31 los puntos se apartan justo donde está el cursor",async t => {
     assert.deepEqual(errors,[]);
   }
 });
+
+/** Keeps what the page sends to the graphics card: the two layouts and the size of the dots. */
+const listen = ()=>{
+  const seen = window.sent = {}, names = new WeakMap(), {getUniformLocation,uniform1f,bufferData} = WebGL2RenderingContext.prototype;
+  Object.assign(WebGL2RenderingContext.prototype,{
+    getUniformLocation(program,name) { const at = getUniformLocation.call(this,program,name); if(at) names.set(at,name); return at; },
+    uniform1f(at,value) { if(names.get(at)==="u_size") { seen.size = value; seen.sheets = seen.next; } uniform1f.call(this,at,value); },
+    bufferData(target,data,use) { if(data.length===5277*3) seen.next = [...(seen.next??[]).slice(-1),Array.from(data)]; bufferData.call(this,target,data,use); },
+  });
+};
+/** Share of dots, by fourths of the width, that touch their nearest one. */
+function touching(sheet,size,from,to) {
+  const dots = []; for(let i=from;i<to;i++) dots.push(sheet.slice(i*3,i*3+3));
+  const cells = new Map(), key = (x,y)=>`${Math.floor(x/6)},${Math.floor(y/6)}`, right = Math.max(...dots.map(d=>d[0]));
+  for(const d of dots) { const k = key(d[0],d[1]); if(!cells.has(k)) cells.set(k,[]); cells.get(k).push(d); }
+  const count = [0,0,0,0], touch = [0,0,0,0];
+  for(const d of dots) {
+    let near = 6;
+    for(const a of [-6,0,6]) for(const b of [-6,0,6]) for(const e of cells.get(key(d[0]+a,d[1]+b))??[]) if(e!==d) near = Math.min(near,Math.hypot(e[0]-d[0],e[1]-d[1]));
+    const part = Math.min(3,Math.floor(d[0]/right*4));
+    count[part]++; if(near<size*(.62+.63*d[2])) touch[part]++;
+  }
+  return count.map((n,i)=>Math.round(100*touch[i]/n));
+}
+
+test("WEB-32 en un teléfono los productos se ven como puntos y no como líneas",async t => {
+  const {page,errors,url} = await open(t,{viewport:{width:412,height:785}});
+  await page.addInitScript(listen);
+  for (const [width,height] of [[360,640],[390,664],[412,785],[430,740]]) {
+    await page.setViewportSize({width,height});
+    await page.goto(url);
+    await page.waitForFunction(()=>window.sent.sheets?.length===2);
+    const {size,sheets:[together,apart]} = await page.evaluate(()=>window.sent);
+    for (const [name,sheet,from,to] of [["unida",together,0,5277],["aciertos",apart,0,3454],["a revisión",apart,3454,5259]]) {
+      const share = touching(sheet,size,from,to);
+      assert.ok(Math.max(...share)<=8,`${width}: ${name}, se tocan ${share} %`);
+    }
+  }
+  assert.deepEqual(errors,[]);
+});
