@@ -1,0 +1,203 @@
+/** What each featured project is about, for its own page. Every claim was checked against the code or the records of the project. */
+export type Lang = "es" | "en";
+type Text = Record<Lang, string>;
+interface Pair { title: Text; text: Text }
+export interface Project {
+  slug: string; id: string; title: string; stack: string; url?: string;
+  state: Text; headline: Text; idea: Text[]; steps: Pair[]; includes: Pair[]; decisions: Pair[];
+  figures: { value: Text; text: Text }[]; measured: Text; today: Text;
+}
+const t = (es: string, en: string): Text => ({ es, en });
+const pair = (title: Text, text: Text): Pair => ({ title, text });
+const same = (value: string) => t(value, value);
+
+export const projects: Project[] = [
+  {
+    slug: "tensor-node", id: "node", title: "Tensor Node", stack: "RAG, PostgreSQL, n8n", url: "https://node.tensorlabsai.com/",
+    state: t("Publicado", "Live"),
+    headline: t("El precio sale de lo que el negocio escribió. Si hay duda, el asistente pregunta.", "Prices come from what the business wrote down. When in doubt, the assistant asks."),
+    idea: [
+      t("Un negocio reportó una cotización equivocada: dos productos tenían nombres parecidos y el asistente eligió uno. A una tienda le cuesta más una respuesta rápida y falsa que una pregunta.",
+        "A business reported a wrong quote: two products had similar names and the assistant picked one. A quick wrong answer costs a store more than a question does."),
+      t("Desde entonces trabaja con una regla. Puede conversar con libertad, pero los precios y las políticas vienen de los documentos del negocio, y una cita existe solo cuando ya quedó guardada.",
+        "It has followed one rule since then. It can chat freely, but prices and policies come from the business’s own documents, and an appointment only exists once it has been saved."),
+    ],
+    steps: [
+      pair(t("Llega un mensaje", "A message arrives"), t("El sistema reconoce el negocio y el contacto, descarta duplicados y decide si toca responder, conversar o agendar. También puede transcribir audios y describir imágenes.",
+        "The system recognizes the business and the contact, drops duplicates and decides whether to answer, chat or book. It can also transcribe audio and describe images.")),
+      pair(t("Busca en los documentos del negocio", "It searches the business’s documents"), t("Cada documento se divide en pasajes. La búsqueda por significado trae solo los que vienen al caso, con la referencia al documento del que salieron.",
+        "Each document is split into passages. A search by meaning brings back only the relevant ones, with a reference to the document they came from.")),
+      pair(t("Con duda, pregunta primero", "In doubt, it asks first"), t("El precio depende del tipo de producto. Si el asistente no lo reconoce con seguridad, pide aclararlo antes de cotizar. Nombrar siempre todas las variantes es lo que sigo afinando.",
+        "The price depends on the kind of product. If the assistant doesn’t recognize it with confidence, it asks before quoting. Always naming every variant is what I’m still refining.")),
+      pair(t("Responde con el dato de la tienda", "It answers with the store’s own data"), t("Con la variante clara, el precio sale de la lista del negocio. El pasaje usado se puede rastrear hasta su documento cuando hay que investigar una respuesta.",
+        "Once the variant is clear, the price comes from the business’s list. The passage it used can be traced to its document when an answer needs investigating.")),
+      pair(t("Lo que no sabe, lo aprende", "What it doesn’t know, it learns"), t("Las preguntas sin respuesta se agrupan para el dueño. Cada respuesta se convierte en conocimiento que el asistente usa la próxima vez.",
+        "Unanswered questions are grouped for the owner. Their reply becomes knowledge that the assistant uses next time.")),
+      pair(t("La cita se confirma al guardarse", "Saved first, confirmed second"), t("La base de datos revisa el cupo y guarda la reserva. El mensaje de confirmación sale después de eso.",
+        "The database checks capacity and saves the booking. The confirmation message goes out after that.")),
+    ],
+    includes: [
+      pair(t("Memoria por contacto", "Memory for each contact"), t("Combina los mensajes recientes, un resumen y recuerdos duraderos sin borrar el historial.", "It combines recent messages, a summary and lasting memories without deleting the history.")),
+      pair(t("Datos separados por negocio", "Separate data for each business"), t("Cada búsqueda se limita a los documentos de su dueño, con pruebas de acceso.", "Each search is limited to its owner’s documents, with access tests.")),
+      pair(t("Agenda con cupo", "Booking with capacity"), t("Consulta disponibilidad, respeta la capacidad y puede crear el evento en Google Calendar.", "It checks availability, respects capacity and can create the event in Google Calendar.")),
+      pair(t("Pausa para atención humana", "Pause for a human"), t("Una persona puede escribir y pausar al asistente en una conversación.", "A person can write and pause the assistant in a conversation.")),
+      pair(t("Fechas como habla la gente", "Dates the way people say them"), t("Entiende horarios informales en español de México.", "It understands informal times in Mexican Spanish.")),
+      pair(t("Banco de pruebas con trampas", "A test bench with traps"), t("Once situaciones comparan cada versión con la anterior, por ejemplo pedir un servicio que el negocio no ofrece.", "Eleven situations compare each version with the previous one, such as asking for a service the business doesn’t offer.")),
+    ],
+    decisions: [
+      pair(t("Dividir los documentos en pasajes", "Split documents into passages"), t("Al buscar el documento completo, el dato puntual se perdía entre miles de caracteres.", "When it searched whole documents, the one useful fact was lost among thousands of characters.")),
+      pair(t("Conocimiento general para clasificar, catálogo para cotizar", "General knowledge to classify, the catalog to quote"), t("Elegir por parecido de nombre produjo la cotización equivocada.", "Picking by similar names is what caused the wrong quote.")),
+      pair(t("Confirmar desde la base de datos", "Confirm from the database"), t("Cuando el modelo confirmaba por su cuenta, llegó a anunciar una cita que nunca se guardó.", "When the model confirmed on its own, it once announced an appointment that was never saved.")),
+      pair(t("Calificar con reglas fijas", "Grade with fixed rules"), t("Usar otro modelo como juez metería en la prueba el mismo tipo de error que busca.", "Using another model as the judge would bring into the test the very kind of error it looks for.")),
+    ],
+    figures: [
+      { value: same("16×"), text: t("menos texto enviado al modelo en la pregunta que había fallado: de unos 40,000 a 2,500 caracteres", "less text sent to the model for the question that had failed: from about 40,000 to 2,500 characters") },
+      { value: t("10 de 11", "10 of 11"), text: t("situaciones aprobadas por la versión elegida; la que falta es nombrar todas las variantes de un producto", "situations passed by the chosen version; the missing one is naming every variant of a product") },
+      { value: t("24 de 24", "24 of 24"), text: t("casos de fechas y horas informales resueltos bien", "informal date and time cases handled correctly") },
+    ],
+    measured: t("Medido con el catálogo de un negocio y conversaciones de prueba.", "Measured with one business’s catalog and test conversations."),
+    today: t("Está publicado en node.tensorlabsai.com. Lo siguiente es comprobar cada precio contra el catálogo antes de enviarlo y pasar conversaciones por sí solo a la fila de una persona.",
+      "It is live at node.tensorlabsai.com. Next, it will check every price against the catalog before sending it and hand conversations to a person’s queue on its own."),
+  },
+  {
+    slug: "omni-pos", id: "pos", title: "Omni POS", stack: "TypeScript, PostgreSQL, Supabase", url: "https://commerce.tensorlabsai.com/",
+    state: t("Publicado, en lanzamiento", "Live, launching"),
+    headline: t("La IA lee el ticket del proveedor. El dueño decide qué entra a su inventario.", "AI reads the supplier’s receipt. The owner decides what goes into stock."),
+    idea: [
+      t("Capturar una compra renglón por renglón toma tiempo, y un producto mal asignado ensucia existencias, costos y ganancias sin que nadie lo note.",
+        "Typing in a purchase line by line takes time, and one mismatched product quietly spoils stock, costs and margins."),
+      t("Por eso la IA trabaja con un límite claro: propone, los datos exactos pesan más que su opinión y nada se mueve hasta que una persona confirma. El mostrador, el crédito, las compras y la tienda en línea usan esa misma existencia.",
+        "So the AI works within a clear limit: it proposes, exact data outweighs its opinion and nothing moves until a person confirms. The counter, store credit, purchases and the online shop all share that same stock."),
+    ],
+    steps: [
+      pair(t("Una foto del ticket", "A photo of the receipt"), t("El dueño abre Compras y sube la foto. El servidor revisa su permiso y el límite de lecturas del día.",
+        "The owner opens Purchases and uploads the photo. The server checks permission and the daily reading limit.")),
+      pair(t("Dos modelos leen y relacionan", "Two models read and match"), t("Un modelo de visión saca el nombre impreso, el código, la cantidad y el costo de cada renglón. Otro busca el producto del catálogo, con una instrucción: ante la duda, no responder.",
+        "A vision model extracts the printed name, code, quantity and cost of each line. Another looks for the catalog product, with one instruction: when in doubt, don’t answer.")),
+      pair(t("Los datos exactos mandan", "Exact data comes first"), t("La base de datos busca primero el código de barras, luego los códigos que la tienda ya enseñó y después el nombre idéntico. La propuesta de la IA entra al final. Lo que nadie reconoce queda sin identificar.",
+        "The database looks for the barcode first, then for codes the store has already taught it, then for an identical name. The AI’s proposal comes last. Whatever nobody recognizes stays unidentified.")),
+      pair(t("Una persona resuelve la duda", "A person settles the doubt"), t("El dueño elige o crea el producto y puede guardar esa relación para el proveedor. Mientras quede un renglón sin producto, la compra no se puede confirmar.",
+        "The owner picks or creates the product and can save that match for the supplier. While one line has no product, the purchase can’t be confirmed.")),
+      pair(t("Todo cambia a la vez", "Everything changes at once"), t("Al confirmar suben las existencias, se recalcula el costo promedio y se registra el asiento contable en una sola operación. Confirmar dos veces no duplica nada.",
+        "On confirmation, stock goes up, the average cost is recalculated and the accounting entry is recorded in a single operation. Confirming twice duplicates nothing.")),
+    ],
+    includes: [
+      pair(t("Cobro indivisible", "All-or-nothing checkout"), t("Con el control de existencias activo, venta, pagos, mercancía y contabilidad se guardan juntos, o no se guarda nada.", "With stock control on, sale, payments, stock and accounting are saved together, or nothing is.")),
+      pair(t("Pedidos que apartan mercancía", "Orders that reserve stock"), t("Con el control de existencias activo, lo apartado para un pedido en línea ya no se vende en el mostrador.", "With stock control on, items reserved for an online order can no longer be sold at the counter.")),
+      pair(t("Conteo entre varias personas", "Stock counts as a team"), t("Si la existencia cambió mientras contaban, el sistema pide resolver la diferencia.", "If stock changed during the count, the system asks someone to resolve the difference.")),
+      pair(t("Compras a proveedores", "Supplier purchases"), t("Órdenes con entregas parciales, costo promedio y cuentas por pagar.", "Orders with partial deliveries, average cost and accounts payable.")),
+      pair(t("El teléfono como escáner", "Your phone as a scanner"), t("Se enlaza a la caja con un código QR de un solo uso.", "It pairs with the register through a single-use QR code.")),
+      pair(t("Cierre de caja", "Cash close"), t("Conteo de billetes y monedas. Si la diferencia pasa la tolerancia, pide a un supervisor.", "Notes and coins are counted. If the difference exceeds the tolerance, it asks for a supervisor.")),
+      pair(t("Venta a granel", "Sales by weight"), t("Piezas, kilos y litros, con cantidades revisadas en el servidor.", "Units, kilos and liters, with quantities checked on the server.")),
+      pair(t("Varios negocios por cuenta", "Several businesses per account"), t("Cada uno con sus datos separados.", "Each one with its own separate data.")),
+    ],
+    decisions: [
+      pair(t("Lo exacto antes que la IA", "Exact data before AI"), t("Al principio ganaba la propuesta del modelo y podía elegir el producto equivocado. Invertí el orden.", "At first the model’s proposal won, and it could pick the wrong product. I reversed the order.")),
+      pair(t("Un borrador que alguien confirma", "A draft that someone confirms"), t("Si la lectura moviera la existencia por su cuenta, un error llegaría al inventario y a la contabilidad.", "If the reading changed stock on its own, a mistake would reach both inventory and accounting.")),
+      pair(t("Un modelo para leer y otro para relacionar", "One model to read, another to match"), t("Son tareas distintas. Si el segundo falla, lo leído se conserva y la persona sigue desde ahí.", "They are different tasks. If the second one fails, what was read is kept and the person carries on from there.")),
+      pair(t("Las ventas abiertas viven en el servidor", "Open sales live on the server"), t("Un carrito guardado en el navegador no podía coordinar la computadora, el teléfono y tres ventas a la vez.", "A cart stored in the browser couldn’t coordinate the computer, the phone and three sales at once.")),
+    ],
+    figures: [
+      { value: same("50"), text: t("escenarios de operaciones simultáneas aprobados, como cobros, devoluciones y cierres al mismo tiempo", "scenarios of simultaneous operations passed, such as sales, returns and cash closes at the same time") },
+      { value: same("0"), text: t("filas de otro negocio visibles en 36 intentos de leer datos ajenos", "rows from another business visible in 36 attempts to read someone else’s data") },
+      { value: same("4,263"), text: t("pruebas automáticas aprobadas en 470 archivos", "automated tests passed across 470 files") },
+    ],
+    measured: t("Pruebas en mi equipo con datos de ejemplo, diciembre de 2026, sobre la versión en desarrollo, más reciente que la publicada.", "Tests on my computer with sample data, December 2026, on the development version, newer than the live one."),
+    today: t("Está publicado y en lanzamiento, así que todavía no tengo cifras de uso. Cobrar requiere conexión a internet. Lo siguiente es medir la precisión de la lectura con un conjunto propio de tickets y ampliar las sugerencias de resurtido.",
+      "It is live and launching, so I don’t have usage figures yet. Checkout needs a connection to the internet. Next, I’ll measure reading accuracy on my own set of receipts and extend the restocking suggestions."),
+  },
+  {
+    slug: "glowsync", id: "glowsync", title: "GlowSync", stack: "React, TypeScript, PostgreSQL",
+    state: t("Versión local con datos de ejemplo", "Local version with sample data"),
+    headline: t("La agenda solo ofrece horas que el equipo puede cumplir, y cada cita recuerda lo que se acordó.", "The calendar only offers times the team can keep, and every appointment remembers what was agreed."),
+    idea: [
+      t("En un spa, la cita no termina cuando se reserva. Siguen el consentimiento, la evaluación, la sesión y la próxima fecha.",
+        "At a spa, an appointment doesn’t end with the booking. Consent, assessment, the session and the next date all follow."),
+      t("GlowSync los une en una sola historia con dos reglas: ofrecer solo horas que alguien capacitado puede atender y conservar lo acordado con la clienta, incluido el precio.",
+        "GlowSync brings them into one story with two rules: only offer times that someone qualified can take, and keep what was agreed with the client, including the price."),
+    ],
+    steps: [
+      pair(t("Solo horas que se pueden cumplir", "Only times that can be kept"), t("La disponibilidad cruza la especialidad del personal, la duración del servicio, la jornada, los descansos, las ausencias y los cierres de cada sucursal.",
+        "Availability combines staff specialties, service length, working hours, breaks, time off and closures at each location.")),
+      pair(t("Dos personas, la misma hora", "Two people, the same time"), t("Si dos clientas piden las 11:00 al mismo tiempo y solo una persona puede atender, PostgreSQL acepta una y rechaza la otra. La segunda puede elegir entre las horas que siguen libres.",
+        "If two clients ask for 11:00 at the same moment and only one staff member is available, PostgreSQL accepts one and rejects the other. The second can choose among the times still free.")),
+      pair(t("La cita queda en firme", "The appointment is set"), t("La clienta reserva sin crear una cuenta, verifica su correo y recibe un enlace para mover o cancelar. El precio que vio se guarda con la cita.",
+        "The client books without creating an account, verifies her email and gets a link to move or cancel. The price she saw is saved with the appointment.")),
+      pair(t("El consentimiento, antes de llegar", "Consent before arriving"), t("Firma desde su enlace y declara alergias o condiciones. Los datos de salud y las fotos se guardan cifrados, y cada lectura queda registrada.",
+        "She signs from her link and declares allergies or conditions. Health data and photos are stored encrypted, and every read is logged.")),
+      pair(t("Cada sesión prepara la siguiente", "Each session prepares the next"), t("Quien atiende registra la evaluación y los parámetros de la sesión. Al cerrarla, la clienta ve cuándo le conviene volver.",
+        "The person in charge records the assessment and the session settings. Once it is closed, the client sees when to come back.")),
+    ],
+    includes: [
+      pair(t("Agenda diaria y semanal", "Daily and weekly calendar"), t("Citas de mostrador, cambios, cancelaciones e inasistencias.", "Walk-ins, changes, cancellations and no-shows.")),
+      pair(t("Página pública por negocio", "A public page for each business"), t("Servicios y horarios listos para reservar.", "Services and times ready to book.")),
+      pair(t("Llegada con QR", "Check-in with a QR code"), t("Recepción registra la llegada con un código o con la cámara.", "The front desk checks clients in with a code or the camera.")),
+      pair(t("Pagos en mostrador", "Payments at the counter"), t("Totales o parciales, con saldo. Reintentar no registra el pago dos veces.", "Full or partial, with a balance. Retrying doesn’t record the payment twice.")),
+      pair(t("Permisos por función", "Permissions by role"), t("La base de datos separa los datos de cada negocio fila por fila.", "The database separates each business’s data row by row.")),
+      pair(t("Derecho de acceso", "Right of access"), t("La clienta puede pedir una copia de sus datos.", "Clients can request a copy of their data.")),
+    ],
+    decisions: [
+      pair(t("La base de datos impide el choque", "The database prevents the clash"), t("Si solo consultara si hay lugar antes de guardar, entre la consulta y el guardado cabría otra reserva.", "If it only checked for space before saving, another booking could slip in between the check and the save.")),
+      pair(t("Guardar el precio al reservar", "Save the price when booking"), t("Leer el precio vigente al cobrar podía cambiar lo que ya se había ofrecido.", "Reading the current price at payment time could change what had already been offered.")),
+      pair(t("Un solo sistema con módulos separados", "One system with separate modules"), t("Los microservicios añadían procesos y despliegues que operar sin una carga que lo pidiera.", "Microservices added processes and deployments to run without the load to justify them.")),
+      pair(t("Los avisos se guardan junto con la cita", "Notices are saved with the appointment"), t("Una cola aparte podía desincronizarse: avisar de una cita que no existe, o callar una que sí.", "A separate queue could fall out of step: announcing an appointment that doesn’t exist, or missing one that does.")),
+    ],
+    figures: [
+      { value: t("1 de 6", "1 of 6"), text: t("reservas simultáneas obtiene el horario cuando solo hay una persona para atender; las otras cinco reciben el aviso de que ya se ocupó", "simultaneous bookings gets the time when only one staff member is available; the other five are told it was just taken") },
+      { value: same("366"), text: t("pruebas de punta a punta aprobadas, además de otras 4,555 automáticas", "end-to-end tests passed, on top of 4,555 other automated tests") },
+      { value: same("1.8 s"), text: t("para mostrar la página de un negocio en un teléfono simulado con 4G lento", "to show a business’s page on a simulated phone over slow 4G") },
+    ],
+    measured: t("Pruebas en mi equipo con datos de ejemplo, diciembre de 2026.", "Tests on my computer with sample data, December 2026."),
+    today: t("Funciona en mi equipo con datos de ejemplo y todavía no está publicado. Faltan los pagos en línea, los recordatorios programados, probar los correos con buzones reales y la revisión legal del aviso de privacidad.",
+      "It runs on my computer with sample data and is not public yet. Still missing: online payments, scheduled reminders, testing emails with real inboxes and a legal review of the privacy notice."),
+  },
+  {
+    slug: "tensor-ledger", id: "ledger", title: "Tensor Ledger", stack: "Python, SGD, PostgreSQL",
+    state: t("Laboratorio", "Lab"),
+    headline: t("Las reglas calculan el impuesto, el modelo solo propone y, si falta un dato, el sistema se detiene.", "Rules calculate the tax, the model only proposes and, if a fact is missing, the system stops."),
+    idea: [
+      t("Un impuesto mal calculado parece correcto hasta que alguien lo revisa. Por eso separé el problema en tres capas con permisos distintos.",
+        "A wrong tax figure looks right until someone checks it. So I split the problem into three layers with different permissions."),
+      t("La percepción es un modelo lineal que entrené para leer descripciones. El cerebro fiscal es un motor de reglas deterministas, el único que puede producir una cifra. La explicación dirá con palabras qué regla y qué documento llevaron a cada resultado.",
+        "Perception is a linear model I trained to read descriptions. The tax brain is an engine of deterministic rules, the only part allowed to produce a figure. Explanation will say in words which rule and which document led to each result."),
+    ],
+    steps: [
+      pair(t("Tres capas con permisos distintos", "Three layers, different permissions"), t("La percepción propone, las reglas deciden y la explicación traduce. Cada una tiene un límite, para que un modelo nunca cambie un impuesto.",
+        "Perception proposes, rules decide and explanation translates. Each one has a limit, so that a model never changes a tax.")),
+      pair(t("El modelo propone o se abstiene", "The model proposes or abstains"), t("Una regresión logística suma el peso de cada palabra y entrega una categoría, sus alternativas y las palabras que más pesaron. Si el margen no alcanza, dice por qué y marca el caso para revisión.",
+        "A logistic regression adds up the weight of each word and returns a category, its alternatives and the words that mattered most. If the margin is too small, it says why and marks the case for review.")),
+      pair(t("Una persona declara el dinero", "A person declares the money"), t("Una factura emitida no prueba que ya se cobró, y el sistema no lo supone. Alguien indica cuánto llegó y cuándo.",
+        "An issued invoice doesn’t prove it was paid, and the system doesn’t assume so. Someone states how much arrived and when.")),
+      pair(t("El libro cuadra al centavo", "The ledger matches to the cent"), t("Compara el cobro con la factura y separa la base, el IVA y las retenciones. Cada renglón conserva su factura, su cobro y sus citas.",
+        "It compares the payment with the invoice and separates the base, VAT and withholdings. Each line keeps its invoice, its payment and its citations.")),
+      pair(t("El motor calcula y deja rastro", "The engine calculates and leaves a trail"), t("Las reglas son datos con dos fechas: cuándo rigen y cuándo se conocieron. El motor usa solo enteros y guarda cada paso, así que la misma entrada da siempre el mismo resultado.",
+        "Rules are data with two dates: when they apply and when they became known. The engine only uses integers and stores every step, so the same input always gives the same result.")),
+      pair(t("Si algo no cuadra, se detiene", "If something doesn’t match, it stops"), t("Cuando falta una regla, o dos aplican a la vez, no elige la más reciente. Señala el documento y dice qué hace falta para continuar.",
+        "When a rule is missing, or two apply at once, it doesn’t pick the latest. It points to the document and says what is needed to continue.")),
+    ],
+    includes: [
+      pair(t("Modelos lineales propios", "My own linear models"), t("Regresión logística multinomial con regularización L2, entrenada solo con la biblioteca estándar de Python.", "L2-regularized multinomial logistic regression, trained with nothing but Python’s standard library.")),
+      pair(t("Un umbral con sustento estadístico", "A threshold backed by statistics"), t("Una prueba binomial exacta fija el margen para aceptar, con un riesgo objetivo del 1 %.", "An exact binomial test sets the margin for accepting, with a target risk of 1%.")),
+      pair(t("Alternativas calibradas", "Calibrated alternatives"), t("Predicción conforme: las categorías posibles, con una cobertura objetivo del 95 %.", "Conformal prediction: the possible categories, with a target coverage of 95%.")),
+      pair(t("Resultados que se repiten byte por byte", "Results that repeat byte for byte"), t("El modelo responde con aritmética de enteros. Una segunda implementación coincidió en 15,000 entradas.", "The model answers with integer arithmetic. A second implementation agreed on 15,000 inputs.")),
+      pair(t("Reglas con historia", "Rules with a history"), t("Se puede reconstruir qué regla se conocía en una fecha dada.", "You can rebuild which rule was known on a given date.")),
+      pair(t("Lector estricto de CFDI 4.0", "A strict CFDI 4.0 reader"), t("Lee la factura electrónica mexicana, o la rechaza con un motivo fijo.", "It reads Mexican electronic invoices, or rejects them with a fixed reason.")),
+      pair(t("Origen de cada cifra", "A source for every figure"), t("Una prueba exige que cada tasa y cada límite apunten al anexo de investigación del que salieron.", "A test requires every rate and limit to point to the research note it came from.")),
+      pair(t("Modelos guardados como datos", "Models stored as data"), t("Cuatro archivos con huella, sin nada que se pueda ejecutar al cargarlos.", "Four fingerprinted files, with nothing that can run when they are loaded.")),
+    ],
+    decisions: [
+      pair(t("Un modelo lineal para percibir", "A linear model for perception"), t("Un modelo de lenguaje puede cambiar de respuesta o inventar una cita, y aquí cada resultado debe poder repetirse.", "A language model can change its answer or invent a citation, and here every result must be repeatable.")),
+      pair(t("El libro parte del dinero", "The ledger starts from the money"), t("Una partida por factura no ve los cobros sin factura y puede contar dos veces una venta.", "One entry per invoice misses payments without an invoice and can count a sale twice.")),
+      pair(t("Avisar de un cambio de ley sin aplicarlo", "Flag a change in the law without applying it"), t("Si una IA extrajera la tasa nueva, un valor inventado sería un impuesto mal calculado y sin rastro.", "If AI extracted the new rate, an invented value would be a wrong tax with no trail.")),
+      pair(t("Medir un ejemplo por grupo", "Measure one example per group"), t("Los ejemplos de un mismo grupo se parecen, y contarlos todos haría ver mejor al modelo.", "Examples from the same group are alike, and counting them all would flatter the model.")),
+    ],
+    figures: [
+      { value: same("245,000"), text: t("cálculos iguales a los de una segunda versión escrita por separado, sin una sola diferencia", "calculations matched a second version written separately, without a single difference") },
+      { value: t("99.5 %", "99.5%"), text: t("de acierto en los 3,472 productos que el clasificador propone aceptar, de 5,277 evaluados", "accuracy on the 3,472 products the classifier proposes to accept, out of 5,277 tested") },
+      { value: same("1,031"), text: t("fallos sembrados a propósito en el motor, todos detectados por las pruebas", "faults planted in the engine on purpose, all caught by the tests") },
+    ],
+    measured: t("Datos sintéticos para el motor y un catálogo público para el clasificador. Hay 244 textos repetidos entre sus particiones, así que falta medir sin ellos.", "Synthetic data for the engine and a public catalog for the classifier. Its partitions share 244 texts, so it still needs testing without them."),
+    today: t("Es un laboratorio local. Cada pieza se prueba por separado y la explicación está en diseño. Cubre a personas físicas en RESICO. Antes de usarlo con dinero real falta conectar las piezas, incluido el libro con el motor, y que un contador valide las reglas.",
+      "It is a local lab. Each part is tested separately and the explanation layer is still being designed. It covers individuals under Mexico’s RESICO regime. Before it handles real money, the parts must be connected, including the ledger with the engine, and an accountant must validate the rules."),
+  },
+];

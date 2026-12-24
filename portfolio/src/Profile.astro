@@ -1,0 +1,113 @@
+---
+import Layout from "./Layout.astro";
+import "./cover.css";
+import "./sections.css";
+import "./art.css";
+import AgentFlow from "./AgentFlow";
+import Art from "./Art.astro";
+import Cover from "./Cover.astro";
+import Signature from "./Signature.astro";
+import SpotlightCard from "./reactbits/SpotlightCard";
+import { agents } from "./agents";
+import { cases } from "./cases";
+import { projects } from "./projects";
+import workEmail from "../../profile/work-email.local.txt?raw";
+const email = workEmail.trim();
+interface Props { lang: "en" | "es" }
+const {lang} = Astro.props;
+const en = lang === "en";
+const tr = (es:string, english:string) => en ? english : es;
+const cv = `/cv/leonardo-${lang}.pdf`;
+const git = "https://github.com/LeonardoTemporal";
+const linkedin = "https://www.linkedin.com/in/leonardo-temporal-8774a9458/";
+const ids = ["node","pos","glowsync","ledger","mejora","gachalabs","tickets"];
+const intro = tr("Hablo con los clientes, acuerdo el alcance y construyo el software con React, TypeScript y PostgreSQL.",
+  "I talk with clients, agree on the scope and build the software with React, TypeScript and PostgreSQL.");
+const title = `Leonardo Temporal · ${tr("Software e IA aplicada","Software & Applied AI")}`;
+const about = tr("Desarrollo software para comercios en México y trato directo con sus dueños: reservas, puntos de venta y asistentes de WhatsApp con React, TypeScript y PostgreSQL.","I build software for small businesses in Mexico and work directly with their owners: bookings, points of sale and WhatsApp assistants with React, TypeScript and PostgreSQL.");
+const flow = agents[lang];
+const page = (id:string) => `${en ? "/en" : ""}/${projects.find(p => p.id === id)!.slug}/`;
+const steps = en ? ["Problem","Decision","What I learned"] : ["Problema","Decisión","Qué aprendí"];
+---
+<Layout {lang} {title} {about}>
+    <nav aria-label={tr("Principal","Primary")}>
+      <a href="#work">{tr("Proyectos","Projects")}</a>
+      <a href="#agents">{tr("Agentes","Agents")}</a>
+      <a href="#about">{tr("Trayectoria","Background")}</a>
+      <a href="#contact">{tr("Contacto","Contact")}</a>
+    </nav>
+    <main id="main">
+      <Cover {en} {intro} {cv} {git}/>
+      <section id="work">
+        <h2>{tr("Proyectos seleccionados","Selected work")}</h2>
+        <div class="cases">
+        {cases.map((item,i)=><>
+          {i === 4 && <h3 class="also">{tr("También he trabajado en","I’ve also worked on")}</h3>}
+          <SpotlightCard spotlightSize={420} intensity={.13} borderGlow={.9} proximity={140} client:media="(hover: hover)"><details id={ids[i]} class={i < 4 ? "featured" : undefined}>
+            <summary>
+              <h3 style={i < 4 ? `--vt:case-${ids[i]}` : undefined}>{item.title}</h3><span class="question">{item[lang][0]}</span>
+              <span class="stack">{item.stack}</span>
+              {i < 4 && <Art kind={ids[i]} {en}/>}
+              <span aria-hidden="true" class="toggle">{i < 4 && <span class="more">{tr("En resumen","In short")}</span>}<svg width="18" height="18" viewBox="0 0 18 18"><path d="M2 9h14M9 2v14" stroke="currentColor" stroke-width="1.6"/></svg></span>
+            </summary>
+            <div class="story">
+              {item[lang].slice(1).map((step,j)=><div><h4 class="label">{steps[j]}</h4><p>{step}</p></div>)}
+              {item.url && <a class="external" href={item.url}>{tr("Visitar","Visit")} {item.title}</a>}
+            </div>
+          </details>{i < 4 && <a class="deep" href={page(ids[i])} aria-label={`${tr("Ver cómo lo resolví","See how I solved it")}: ${item.title}`}>{tr("Ver cómo lo resolví","See how I solved it")}<svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h15m-6-6 6 6-6 6"/></svg></a>}</SpotlightCard>
+        </>)}
+        </div>
+      </section>
+      <section id="agents">
+        <div class="lead"><h2>{flow.title}</h2><p>{flow.intro}</p></div>
+        <AgentFlow stages={flow.stages} task={flow.task} label={flow.label} client:visible/>
+      </section>
+      <section id="about" class="split">
+        <h2>{tr("Trayectoria","Background")}</h2>
+        <div>
+          <article>
+            <h3><a class="external" href="https://www.tensorlabsai.com/">Tensor Labs</a></h3>
+            <p class="date">{tr("Mayo 2026 — presente","May 2026 — present")}</p>
+            <p>{tr("Fundé Tensor Labs para desarrollar software para comercios mexicanos. Hablo directamente con los clientes, negocio el alcance de cada entrega y tomo las decisiones técnicas. Cuando un cliente reportó un precio equivocado en WhatsApp, revisé su catálogo y convertí el problema en una prueba de regresión.","I founded Tensor Labs to build software for small businesses in Mexico. I talk directly with clients, negotiate the scope of each delivery and make the technical decisions. When a client reported a wrong price on WhatsApp, I reviewed their catalog and turned the incident into a regression test.")}</p>
+          </article>
+          <article>
+            <h3>UNITEC · Campus Atizapán</h3>
+            <p class="date">{tr("Egreso estimado · diciembre 2027","Expected graduation · December 2027")}</p>
+            <p>{tr("Ingeniería en Sistemas Computacionales. En paralelo, curso CS50x y CS50AI de HarvardX y Machine Learning with Python (6.86x) de MITx.","Computer Systems Engineering. I’m also taking HarvardX CS50x and CS50AI, and MITx Machine Learning with Python (6.86x).")}</p>
+          </article>
+        </div>
+      </section>
+      <section id="contact" class="split">
+        <h2>{tr("Contacto","Contact")}</h2>
+        <div>
+          <h3>Leonardo Javier Temporal Márquez</h3>
+          <a class="email" href={`mailto:${email}`}>{email}</a>
+          <p>{tr("Busco un equipo de ingeniería. Disponible desde enero de 2027. Estoy abierto a contratos internacionales desde México y a puestos híbridos en la zona metropolitana de CDMX.","I’m looking to join an engineering team. Available from January 2027. I’m open to international contracts from Mexico and hybrid roles in Greater Mexico City.")}</p>
+          <div class="actions"><a class="external" href={linkedin}>LinkedIn</a><a class="external" href={git}>GitHub</a><a href={cv} download>{tr("Currículum","Résumé")} (PDF)</a></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <Signature {en}/>
+      <div class="end"><span>© 2026 Leonardo Temporal</span><a href="#main">{tr("Volver arriba","Back to top")}</a></div>
+    </footer>
+    <script>
+      import { setupArt } from "./scripts/art";
+      // The name returns to the header once the one on the cover is out of sight.
+      new IntersectionObserver(([name]) => document.querySelector("header")!.classList.toggle("named", !name.isIntersecting),
+        { rootMargin: "-80px 0px 0px" }).observe(document.querySelector("h1")!);
+      setupArt(document.querySelectorAll<HTMLElement>(".art"));
+      function expand() {
+        const target = document.getElementById(location.hash.slice(1));
+        if(target instanceof HTMLDetailsElement) target.open = true;
+      }
+      expand();
+      window.addEventListener("hashchange", expand);
+      // Repeated links to a manually closed case do not trigger hashchange.
+      for (const link of document.querySelectorAll<HTMLAnchorElement>(".intro a")) {
+        link.addEventListener("click", () => {
+          if (link.hash === location.hash) expand();
+        });
+      }
+    </script>
+</Layout>

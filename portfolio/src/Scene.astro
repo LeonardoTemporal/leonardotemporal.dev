@@ -1,0 +1,117 @@
+---
+/* One drawing per project that changes with the step being read. The people, shops and amounts are made up; what happens in each step is what the code does.
+   data-on="2-4" shows a part from step 2 to step 4. Without scripts the last step stays. */
+interface Props { kind: string; en: boolean; last: number }
+const { kind, en, last } = Astro.props;
+const tr = (es: string, english: string) => en ? english : es;
+const on = (from: number, to = last, name = "") => ({ "data-on": `${from}-${to}`, class: `${name}${to >= last ? " in" : ""}`.trim() || undefined });
+
+const lines = [
+  { raw: "REFR COLA 600", name: tr("Refresco de cola 600 ml","Cola 600 ml"), qty: 24, cost: "12.50", from: tr("Código de barras","Barcode"), how: "ok" },
+  { raw: "GALL MARIA 170", name: tr("Galleta maría 170 g","Maria cookies 170 g"), qty: 10, cost: "15.20", from: tr("Código ya aprendido","Learned code"), how: "ok" },
+  { raw: "JAB BARRA 400", name: tr("Jabón en barra 400 g","Bar soap 400 g"), qty: 12, cost: "18.00", from: tr("Propuesta de la IA","AI proposal"), how: "ai" },
+  { raw: "DET POLV 1K", name: tr("Detergente en polvo 1 kg","Laundry powder 1 kg"), qty: 5, cost: "34.00", from: "", how: "" },
+];
+const layers = [
+  [tr("Percepción","Perception"), tr("propone","proposes"), tr("Un modelo lineal lee descripciones","A linear model reads descriptions")],
+  [tr("Reglas","Rules"), tr("deciden","decide"), tr("Un motor determinista calcula","A deterministic engine calculates")],
+  [tr("Explicación","Explanation"), tr("en diseño","being designed"), tr("Dirá qué regla y qué documento hay detrás","Will say which rule and document are behind it")],
+];
+const words = en ? [["design",92],["logo",74],["service",38]] as const : [["diseño",92],["logotipo",74],["servicio",38]] as const;
+const hours = [
+  { hour: "10:00", state: "busy", text: tr("Ocupada","Busy") }, { hour: "11:00", state: "free", text: "" },
+  { hour: "12:00", state: "off", text: tr("Descanso","Break") }, { hour: "13:00", state: "free", text: "" }, { hour: "14:00", state: "off", text: tr("Cierre","Closed") },
+];
+---
+<div class={`scene scene-${kind}`} data-step={last} aria-hidden="true">
+  {kind === "pos" && <>
+    <div class="paper">
+      <p class="swap title"><b {...on(1,1,"print")}>{tr("ABARROTES LA ESQUINA","CORNER WHOLESALE")}</b><b {...on(2,4)}>{tr("Compra por revisar","Purchase to review")}</b><b {...on(5)}>{tr("Compra confirmada","Purchase confirmed")}</b></p>
+      {lines.map((line, i) => <div class="line" style={`--i:${i}`}>
+        <span class="swap"><span {...on(1, line.how ? 1 : 3, "print")}>{line.raw}</span><span {...on(line.how ? 2 : 4)}>{line.name}</span></span>
+        <span class="amount">{line.qty} × ${line.cost}</span>
+        <span class="swap">{line.how ? <span {...on(3, last, `from ${line.how}`)}>{line.from}</span>
+          : <><span {...on(3, 3, "from ask")}>{tr("Sin identificar","Unidentified")}</span><span {...on(4, last, "from ok")}>{tr("Lo eligió el dueño","Chosen by the owner")}</span></>}</span>
+      </div>)}
+      <i class="beam"></i>
+    </div>
+    <div class="swap foot">
+      <p {...on(1,1)}>{tr("Foto subida por el dueño","Photo uploaded by the owner")}</p>
+      <p {...on(2,2)}>{tr("4 renglones leídos","4 lines read")}</p>
+      <p {...on(3,3,"wait")}>{tr("Falta 1 producto por identificar","1 product left to identify")}</p>
+      <p {...on(4,4,"go")}>{tr("Confirmar compra","Confirm purchase")}</p>
+      <dl {...on(5)}>
+        <div><dt>{tr("Existencia","Stock")}</dt><dd>6 <s>→</s> 30</dd></div>
+        <div><dt>{tr("Costo promedio","Average cost")}</dt><dd>$12.10 <s>→</s> $12.42</dd></div>
+        <div><dt>{tr("Contabilidad","Accounting")}</dt><dd>{tr("Registrada","Recorded")}</dd></div>
+      </dl>
+    </div>
+  </>}
+
+  {kind === "ledger" && layers.map(([name, verb, about], i) => <div class={`layer layer-${i + 1}`}>
+    <p class="who"><b>{name}</b> <span>{verb}</span></p>
+    <p {...on(1,1,"about")}>{about}</p>
+    {i === 0 && <div {...on(2,2,"inside")}>
+      <p class="read">{tr("«Servicio de diseño de logotipo»","“Logo design service”")}</p>
+      {words.map(([word, weight]) => <p class="weight"><span>{word}</span><i style={`--w:${weight}%`}></i></p>)}
+      <p class="verdict ok">{tr("Propone: servicios de diseño","Proposes: design services")}</p>
+      <p class="read">{tr("«Caja surtida»","“Assorted box”")}</p>
+      <p class="verdict ask">{tr("Se abstiene: hay varias categorías posibles","Abstains: several categories are possible")}</p>
+    </div>}
+    {i === 1 && <div class="swap inside">
+      <div {...on(3,3)}><p class="read">{tr("¿Cuánto dinero llegó?","How much money arrived?")}</p><p class="big">$11,600.00</p><p class="verdict ask">{tr("Lo declara una persona · 12 de marzo","Stated by a person · March 12")}</p></div>
+      <div {...on(4,4,"sum")}>
+        <p><span>{tr("Base","Base")}</span><b>10,000.00</b></p><p><span>{tr("IVA","VAT")}</span><b>1,600.00</b></p><p class="total"><span>{tr("Factura","Invoice")}</span><b>11,600.00</b></p>
+        <p class="total"><span>{tr("Cobro","Payment")}</span><b>11,600.00</b></p><p class="verdict ok">{tr("Cuadra al centavo","Matches to the cent")}</p></div>
+      <div {...on(5,5,"sum")}>
+        <p><span>{tr("Base del mes","Month’s base")}</span><b>10,000.00</b></p><p><span>{tr("Tasa vigente en marzo","Rate in force in March")}</span><b>1.00 %</b></p>
+        <p class="total"><span>{tr("ISR del mes","Month’s income tax")}</span><b>100.00</b></p><p class="verdict ok">{tr("3 pasos guardados con su regla","3 steps stored with their rule")}</p></div>
+      <div {...on(6)}><p class="read">{tr("Factura de otro cliente","Invoice for another client")}</p><p class="big">{tr("IVA sin decidir","VAT undecided")}</p><p class="verdict no">{tr("Se detiene: falta declarar qué se vendió","Stops: what was sold has not been stated")}</p></div>
+    </div>}
+  </div>)}
+
+  {kind === "node" && <>
+    <p class="shop"><b>{tr("Refaccionaria El Puente","El Puente Auto Parts")}</b><span>WhatsApp</span></p>
+    <div class="talk">
+      <p {...on(1,4,"say")}>{tr("¿Cuánto cuesta la batería AX20?","How much is the AX20 battery?")}</p>
+      <p {...on(3,4,"say mine")}>{tr("Hay dos AX20. ¿Es para auto o para moto?","There are two AX20s. Is it for a car or a motorbike?")}</p>
+      <p {...on(4,4,"say")}>{tr("Para moto","A motorbike")}</p>
+      <p {...on(4,4,"say mine")}>{tr("Cuesta $890, según la lista de la tienda.","It’s $890, from the store’s price list.")}</p>
+      <p {...on(5,5,"say")}>{tr("¿La instalan a domicilio?","Do you install it at home?")}</p>
+      <p {...on(5,5,"say mine")}>{tr("No tengo ese dato. Ya se lo pregunté a la tienda.","I don’t have that information. I’ve asked the store.")}</p>
+      <p {...on(6,last,"say")}>{tr("¿Me apartas el jueves a las 11?","Can you book me for Thursday at 11?")}</p>
+      <p {...on(6,last,"say mine")}>{tr("Listo, tu cita quedó para el jueves a las 11:00.","Done, you’re booked for Thursday at 11:00.")}</p>
+      <p class="day-of">{tr("Hoy","Today")}</p>
+    </div>
+    <div class="swap behind">
+      <ul {...on(1,1)}><li><span>{tr("Negocio","Business")}</span><b>{tr("Refaccionaria","Auto parts store")}</b></li><li><span>{tr("Contacto","Contact")}</span><b>{tr("Ya había escrito","Has written before")}</b></li><li><span>{tr("Pide","Wants")}</span><b>{tr("Un precio","A price")}</b></li></ul>
+      <ul {...on(2,4,"found")}>
+        <li class="car"><span>{tr("Lista de precios · auto","Price list · car")}</span><b>AX20 · $1,450</b></li>
+        <li class="bike"><span>{tr("Lista de precios · moto","Price list · motorbike")}</span><b>AX20 · $890</b></li>
+        <li class="far"><span>{tr("Políticas","Policies")}</span><b>{tr("Garantía de 12 meses","12-month warranty")}</b></li></ul>
+      <ul {...on(5,5,"chain")}><li><span>{tr("Pendiente","Pending")}</span><b>{tr("¿Instalan a domicilio?","Home installation?")}</b></li><li><span>{tr("Responde el dueño","The owner replies")}</span><b>{tr("Sí, dentro de la ciudad","Yes, within the city")}</b></li><li class="done"><span>{tr("Aprendido","Learned")}</span><b>{tr("Lo usa la próxima vez","Used next time")}</b></li></ul>
+      <ul {...on(6,last,"chain")}><li><span>{tr("Cupo","Capacity")}</span><b>{tr("Jueves 11:00, libre","Thursday 11:00, free")}</b></li><li class="done"><span>{tr("Base de datos","Database")}</span><b>{tr("Cita guardada","Appointment saved")}</b></li><li><span>WhatsApp</span><b>{tr("Confirmación enviada","Confirmation sent")}</b></li></ul>
+    </div>
+  </>}
+
+  {kind === "glowsync" && <>
+    <div {...on(1,2,"day")}>
+      {hours.map(({ hour, state, text }) => <p class={`hour ${state}`}><span>{hour}</span><b>{text}{state === "free" && <em {...on(1,1)}>{tr("Libre","Free")}</em>}</b></p>)}
+      <p {...on(2,2,"ask-for lucia")}>Lucía · 11:00</p>
+      <p {...on(2,2,"ask-for marta")}>Marta</p>
+      <p {...on(2,2,"note")}>{tr("Ya se ocupó. Sigue libre a las 13:00.","Just taken. 13:00 is still free.")}</p>
+    </div>
+    <div {...on(3,last,"visit")}>
+      <p class="head"><b>Lucía</b><span>{tr("Facial · miércoles 11:00","Facial · Wednesday 11:00")}</span></p>
+      <ul>
+        <li><span>{tr("Precio acordado","Agreed price")}</span><b>$650</b></li>
+        <li><span>{tr("Correo","Email")}</span><b class="tick">{tr("Verificado","Verified")}</b></li>
+        <li {...on(4)}><span>{tr("Alergias","Allergies")}</span><b class="alert">{tr("Látex","Latex")}</b></li>
+        <li {...on(4)}><span>{tr("Consentimiento","Consent")}</span><svg viewBox="0 0 150 44"><path pathLength="1" d="M4 32C14 4 26 6 22 28s14-10 18-8-6 16 4 12 8-18 16-14-4 18 8 12 10-22 20-16-6 22 8 14 16-14 44-10"/></svg></li>
+        <li {...on(5)}><span>{tr("Sesión 2 de 6","Session 2 of 6")}</span><b class="beads">{[0,1,2,3,4,5].map(i => <i class={i < 2 ? "past" : undefined}></i>)}</b></li>
+        <li {...on(5)}><span>{tr("Conviene volver","Best time to return")}</span><b class="tick">{tr("Desde el 16 dic","From Dec 16")}</b></li>
+      </ul>
+    </div>
+  </>}
+  <p class="pace">{Array.from({ length: last }, () => <i></i>)}</p>
+</div>

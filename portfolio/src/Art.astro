@@ -1,0 +1,49 @@
+---
+/* What each featured project solves, drawn with the dots, pills and colours of the site. The texts are made-up examples; the figures of the classifier are real. */
+interface Props { kind: string; en: boolean }
+const { kind, en } = Astro.props;
+const tr = (es: string, english: string) => en ? english : es;
+
+// One dot per fifty products: 69 accepted and right, 36 for a person, and one failure so that it is not hidden.
+const amount = [69, 36, 1], spots = amount.flatMap((n, group) => Array.from({ length: n }, (_, i) => {
+  const [left, across] = [[44, 14], [318, 8], [44, 14]][group];
+  return { group, x: left + i % across * 17, y: 104 + Math.floor(i / across) * 17 + (group === 2 ? 102 : 0) };
+}));
+const dots = spots.map((dot, i) => {
+  const place = i * 47 % spots.length, turn = place * 2.39996, far = 9.6 * Math.sqrt(place + .5);
+  return { ...dot, dx: Math.round(240 + Math.cos(turn) * far - dot.x), dy: Math.round(150 + Math.sin(turn) * far - dot.y), wait: place * 9 };
+});
+// Name, units on the receipt, and the width of the bar before and after.
+const stock = [[tr("Refresco","Cola"), 24, 26, 132], [tr("Galletas","Cookies"), 10, 48, 104], [tr("Jabón","Soap"), 12, 34, 118]] as const;
+---
+<span class={`art art-${kind}`} aria-hidden="true">
+  {kind === "node" && <span class="chat">
+    <span class="say">{tr("¿Cuánto cuesta la batería AX20?","How much is the AX20 battery?")}</span>
+    <span class="say mine">{tr("Hay dos AX20. ¿Es para auto o para moto?","There are two AX20s. Is it for a car or a motorbike?")}</span>
+    <span class="say">{tr("Para moto","A motorbike")}</span>
+    <span class="say mine">{tr("Cuesta $890, según la lista de la tienda.","It’s $890, from the store’s price list.")}</span>
+  </span>}
+  {kind === "pos" && <svg viewBox="0 0 480 300">
+    <path class="ticket" d="M32 40H188V252l-13-10-13 10-13-10-13 10-13-10-13 10-13-10-13 10-13-10-13 10-13-10-13 10Z"/>
+    {stock.map(([name, amount], i) => <g class="read" style={`--i:${i}`}><rect class="mark" x="42" y={62 + i * 54} width="136" height="38" rx="9"/><text class="ink" x="54" y={87 + i * 54}>{name}</text><text class="ink end" x="168" y={87 + i * 54}>{amount}</text></g>)}
+    <path class="light" d="M24 46H196"/>
+    <path class="wire" d="M206 146H282"/>
+    <g class="person"><circle cx="244" cy="146" r="25"/><path d="m234 147 7 7 14-15"/></g>
+    {stock.map(([name, , from, to], i) => <g><text class="shelf" x="300" y={78 + i * 54}>{name}</text><rect class="room" x="300" y={86 + i * 54} width="148" height="12" rx="6"/><rect class="full" style={`--from:${(from / to).toFixed(2)};--i:${i}`} x="300" y={86 + i * 54} width={to} height="12" rx="6"/></g>)}
+    <text class="first" x="240" y="286">{tr("La IA lee y propone","AI reads and proposes")}</text>
+    <text class="then" x="240" y="286">{tr("Una persona confirma y sube la existencia","A person confirms and stock goes up")}</text>
+  </svg>}
+  {kind === "glowsync" && <svg viewBox="0 0 480 300">
+    {["10:00","11:00","12:00"].map((hour, i) => <g transform={`translate(0 ${54 + i * 68})`}><text class="hour" x="80" y="33">{hour}</text><rect class="lane" x="104" width="344" height="52" rx="14"/></g>)}
+    <rect class="clash" x="104" y="122" width="344" height="52" rx="14"/>
+    <g transform="translate(112 130)"><g class="ana"><rect width="160" height="36" rx="10"/><text x="80" y="24">Ana · 11:00</text></g></g>
+    <g transform="translate(112 198)"><g class="luis"><rect width="160" height="36" rx="10"/><text x="80" y="24">Luis · 12:00</text></g></g>
+    <text class="taken" x="364" y="154">{tr("Ya está ocupada","Already taken")}</text>
+  </svg>}
+  {kind === "ledger" && <svg viewBox="0 0 480 300">
+    {dots.map(d => <circle class={["yes","ask","no"][d.group]} cx={d.x} cy={d.y} r={d.group === 2 ? 6.5 : 5.6} style={`--x:${d.dx}px;--y:${d.dy}px;--w:${d.wait}ms`}/>)}
+    <g class="sums"><text x="38" y="58"><tspan class="n">3,454</tspan></text><text class="s" x="38" y="80">{tr("acepta y acierta","accepted, right")}</text>
+    <text x="312" y="58"><tspan class="n">1,805</tspan></text><text class="s" x="312" y="80">{tr("a una persona","to a person")}</text>
+    <text class="s" x="60" y="211">{tr("18 fallos aceptados","18 accepted, wrong")}</text><text class="s" x="38" y="262">{tr("Cada punto son unos 50 productos","Each dot is about 50 products")}</text></g>
+  </svg>}
+</span>

@@ -1,0 +1,43 @@
+---
+import VariableProximity from "./reactbits/VariableProximity";
+interface Props { en: boolean; intro: string; cv: string; git: string }
+const { en, intro, cv, git } = Astro.props;
+const tr = (es: string, english: string) => en ? english : es;
+const labels = en ? ["Right", "Wrong", "For review"] : ["Aciertos", "Fallos", "A revisión"];
+const letters = { fromFontVariationSettings: "'wght' 720, 'wdth' 116", toFontVariationSettings: "'wght' 900, 'wdth' 125", radius: 230, falloff: "gaussian", smoothing: .25 } as const;
+---
+<div class="cover">
+  <canvas aria-hidden="true"></canvas>
+  <h1><span class="line"><VariableProximity label="Leonardo" {...letters} client:media="(hover: hover) and (prefers-reduced-motion: no-preference)"/></span>{" "}<span class="line"><VariableProximity label="Temporal" {...letters} client:media="(hover: hover) and (prefers-reduced-motion: no-preference)"/></span></h1>
+  <p class="roles">{tr("Ingeniería de software e IA aplicada","Software engineering & applied AI")}</p>
+  <div class="stage"></div>
+  <div class="who">
+    <p class="intro">{intro} {tr("Mira cómo ","See how ")}
+      <a href="#glowsync">{tr("evito reservas duplicadas","I prevent double bookings")}</a>
+      {tr(" y cómo "," and how ")}<a href="#node">{tr("un asistente de WhatsApp pregunta antes de cotizar","a WhatsApp assistant asks before it quotes a price")}</a>.</p>
+    <div class="actions">
+      <a class="primary" href={cv} download>{tr("Descargar CV","Download résumé")}
+        <svg width="19" height="19" aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>
+      </a>
+      <a class="secondary" href="#contact">{tr("Escríbeme","Get in touch")}</a>
+      <a class="plain external" href={git}>GitHub</a>
+    </div>
+  </div>
+  <section class="study" aria-labelledby="study">
+    <h2 id="study">{tr("Un modelo que sabe cuándo pedir ayuda","A model that knows when to ask for help")}</h2>
+    <p>{tr("Entrené un clasificador que lee la descripción de un producto y predice su categoría del SAT. Cada punto es uno de los 5,277 productos con los que lo probé en laboratorio.","I trained a classifier that reads a product description and predicts its Mexican tax category. Each dot is one of the 5,277 products in my lab test.")}</p>
+    <p id="accuracy" class="accuracy" role="status"><strong>{tr("99.5 %","99.5%")}</strong> <span>{tr("de acierto: 3,454 de los 3,472 que acepta","right on 3,454 of the 3,472 it accepts")}</span></p>
+    <label class="control" hidden>
+      <input type="checkbox" id="threshold" role="switch" aria-controls="results" checked/>
+      {tr("Pasar los casos dudosos a una persona","Send doubtful cases to a person")}
+    </label>
+    <dl id="results" aria-live="polite" aria-atomic="true">
+      {labels.map((label, i) => <div><dt>{label}</dt><dd>{[3454, 18, 1805][i].toLocaleString("en-US")}</dd></div>)}
+    </dl>
+    <a class="method" href="#ledger">{tr("Cómo lo medí y sus límites","How I measured it, and its limits")}</a>
+  </section>
+</div>
+<script>
+  import { setupCover } from "./scripts/cover";
+  setupCover(document.querySelector<HTMLElement>(".cover")!);
+</script>

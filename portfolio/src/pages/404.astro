@@ -1,0 +1,36 @@
+---
+import "../style.css";
+import Mark from "../Mark.astro";
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="robots" content="noindex"/>
+    <title>Página no encontrada · Leonardo Temporal</title>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml"/>
+    <script is:inline>
+      try { if (localStorage.getItem("lt-theme") === "light") document.documentElement.dataset.theme = "light"; }
+      catch { /* The default palette works without storage. */ }
+    </script>
+  </head>
+  <body>
+    <main class="lost">
+      <Mark/>
+      <h1>Esta página no existe</h1>
+      <p><a href="/">Ir al inicio</a></p>
+      <div lang="en">
+        <p>This page doesn’t exist.</p>
+        <p><a href="/en/">Go to the home page</a></p>
+      </div>
+    </main>
+  </body>
+</html>
+<style>
+  .lost{display:grid;align-content:center;justify-items:start;gap:1.25rem;min-height:100svh;padding:2rem var(--gutter)}
+  .lost :global(.mark){width:4rem;height:4rem}
+  h1{font-size:clamp(2rem,1.2rem + 4vw,4.5rem);font-weight:800;font-stretch:115%;line-height:1.05;letter-spacing:-.02em}
+  a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
+  [lang=en]{margin-top:1rem;padding-top:1.5rem;border-top:1px solid var(--line);color:var(--sub)}
+</style>

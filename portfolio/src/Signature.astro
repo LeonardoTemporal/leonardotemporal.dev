@@ -1,0 +1,13 @@
+---
+interface Props { en: boolean }
+const { en } = Astro.props;
+---
+<div class="signature">
+  <canvas aria-hidden="true"></canvas>
+  <p class="ink" aria-hidden="true"><span>Leonardo</span> <span>Temporal</span></p>
+  <p class="caption">{en ? "My name, drawn with the 5,277 products I tested my classifier on." : "Mi nombre, dibujado con los 5,277 productos con los que probé mi clasificador."}</p>
+</div>
+<script>
+  import { setupSignature } from "./scripts/signature";
+  setupSignature(document.querySelector<HTMLElement>(".signature")!);
+</script>

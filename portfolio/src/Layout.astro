@@ -1,0 +1,66 @@
+---
+/* Head, header and theme shared by the home page and the project pages. */
+import "./style.css";
+import font from "./fonts/archivo.woff2?url";
+import Mark from "./Mark.astro";
+interface Props { lang: "en" | "es"; title: string; about: string; path?: string }
+const { lang, title, about, path = "/" } = Astro.props;
+const en = lang === "en", home = path === "/";
+const tr = (es:string, english:string) => en ? english : es;
+const at = (to:string) => new URL(to, Astro.site).href;
+const here = at(en ? `/en${path}` : path);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content={about}/>
+    <title>{title}</title>
+    <link rel="canonical" href={here}/>
+    <link rel="alternate" hreflang="es" href={at(path)}/>
+    <link rel="alternate" hreflang="en" href={at(`/en${path}`)}/>
+    <link rel="alternate" hreflang="x-default" href={at(path)}/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:url" content={here}/>
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={about}/>
+    <meta property="og:image" content={at("/share.png")}/>
+    <meta property="og:image:width" content="1200"/>
+    <meta property="og:image:height" content="630"/>
+    <meta property="og:image:alt" content={`Leonardo Temporal · ${tr("Ingeniería de software e IA aplicada","Software engineering & applied AI")}`}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta property="og:locale" content={en?"en_US":"es_MX"}/>
+    {/* Switches on the transition between pages before any style sheet: the browser drops it if the rule is not there from the start. The build moves this to a file. */}
+    <script is:inline data-file="travel">
+      document.head.append(Object.assign(document.createElement("style"), { textContent: "@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto;types:page}}" }));
+    </script>
+    <link rel="icon" href="/mark.svg" type="image/svg+xml"/>
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin/>
+    <script is:inline>
+      try { if (localStorage.getItem("lt-theme") === "light") document.documentElement.dataset.theme = "light"; }
+      catch { /* The default palette works without storage. */ }
+    </script>
+    <noscript><style is:inline>nav{visibility:visible!important;opacity:1!important}.agent-relay{display:none!important}.agent-panel[hidden]{display:block!important;margin-top:2rem}</style></noscript>
+  </head>
+  <body>
+    <a class="skip" href="#main">{tr("Ir al contenido","Skip to content")}</a>
+    <header class={home ? undefined : "named"}>
+      <a href={home ? "#main" : en ? "/en/" : "/"} class="brand"><Mark/><span>Leonardo Temporal</span></a>
+      <div class="settings">
+        <a href={en ? path : `/en${path}`} hreflang={en?"es":"en"} aria-label={en?"ES · Español":"EN · English"}>{en?"ES":"EN"}</a>
+        <button id="theme" type="button" aria-label={tr("Tema claro","Light theme")}>
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.500m0 15V22M2 12h2.500m15 0H22M5 5l1.700 1.700m10.600 10.600L19 19M5 19l1.700-1.700M17.300 6.700 19 5"/></g>
+            <path class="moon" d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+    <slot/>
+    <script>
+      import { setupTheme } from "./scripts/theme";
+      setupTheme(document.querySelector<HTMLButtonElement>("#theme")!);
+    </script>
+  </body>
+</html>

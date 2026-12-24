@@ -1,0 +1,53 @@
+import type { Stage } from "./AgentFlow";
+
+// Every command and rule quoted here exists.
+export const agents: Record<"es" | "en", { title: string; intro: string; task: string; label: string; stages: Stage[] }> = {
+  es: {
+    title: "Cómo trabajo con agentes",
+    intro: "Mantengo Mejora, mi entorno para programar con agentes: reglas, revisión y una CLI en Rust. Elige una etapa.",
+    task: "Tarea",
+    label: "Etapa del trabajo con agentes",
+    stages: [
+      { id: "sort", name: "Clasificar", task: "Riesgo antes que tamaño",
+        text: "Antes de tocar código, un script lee la tarea y devuelve operación, escala, riesgo y nivel de pruebas. Un cambio de una línea en permisos se trata como alto riesgo.",
+        source: "Resultado para el rediseño de este sitio",
+        output: "operation: feature\nscale:     medium\nrisk:      high\nprofile:   high" },
+      { id: "brief", name: "Delegar", task: "Un encargo cerrado",
+        text: "Cada agente recibe los archivos que puede tocar, los límites y las pruebas que debe correr. La CLI enseña primero el plan de lanzamiento.",
+        source: "Ayuda de mejora run",
+        output: "Plan the launch of a worker […]\nNothing is started unless --execute is given […]" },
+      { id: "review", name: "Revisar", task: "«Listo» se comprueba",
+        text: "Leo el diff y ejecuto las pruebas finales. Si el cambio es delicado, lo revisa además un agente que no escribió el código.",
+        source: "Ayuda de mejora verdict",
+        output: "Say how the work of a worker turned out,\nonce it is reviewed […]" },
+      { id: "measure", name: "Probar versiones", task: "Antes de dar trabajo",
+        text: "Una actualización puede romper a un agente, así que cada versión pasa una prueba antes de recibir encargos. Todavía no atribuyo un ahorro de tiempo o costo al sistema.",
+        source: "Ayuda de mejora trial",
+        output: "Say of each environment with worker profiles\nwhether the version that is installed passed\nthe trial […]" },
+    ],
+  },
+  en: {
+    title: "How I work with coding agents",
+    intro: "I maintain Mejora, my own setup for coding with agents: rules, reviews and a Rust CLI. Pick a stage.",
+    task: "Task",
+    label: "Stage of the work with agents",
+    stages: [
+      { id: "sort", name: "Classify", task: "Risk before size",
+        text: "Before any code changes, a script reads the task and returns its operation, scale, risk and level of testing. A one-line change to permissions counts as high risk.",
+        source: "Result for the redesign of this site",
+        output: "operation: feature\nscale:     medium\nrisk:      high\nprofile:   high" },
+      { id: "brief", name: "Delegate", task: "A closed brief",
+        text: "Each agent gets the files it may touch, the limits and the tests it must run. The CLI shows the launch plan first.",
+        source: "From mejora run --help",
+        output: "Plan the launch of a worker […]\nNothing is started unless --execute is given […]" },
+      { id: "review", name: "Review", task: "“Done” gets checked",
+        text: "I read the diff and run the final tests. Delicate changes also go to an agent that did not write the code.",
+        source: "From mejora verdict --help",
+        output: "Say how the work of a worker turned out,\nonce it is reviewed […]" },
+      { id: "measure", name: "Test versions", task: "Before giving it work",
+        text: "An update can break an agent, so each version passes a trial before it gets any work. I do not credit the system with time or cost savings yet.",
+        source: "From mejora trial --help",
+        output: "Say of each environment with worker profiles\nwhether the version that is installed passed\nthe trial […]" },
+    ],
+  },
+};

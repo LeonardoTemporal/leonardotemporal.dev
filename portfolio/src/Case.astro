@@ -1,0 +1,71 @@
+---
+import Layout from "./Layout.astro";
+import "./sections.css";
+import "./case.css";
+import Scene from "./Scene.astro";
+import VariableProximity from "./reactbits/VariableProximity";
+import { projects, type Lang, type Project } from "./projects";
+import workEmail from "../../profile/work-email.local.txt?raw";
+interface Props { lang: Lang; project: Project }
+const { lang, project } = Astro.props;
+const en = lang === "en", home = en ? "/en/" : "/";
+const tr = (es: string, english: string) => en ? english : es;
+const email = workEmail.trim();
+const next = projects[(projects.indexOf(project) + 1) % projects.length];
+---
+<Layout {lang} path={`/${project.slug}/`} title={`${project.title} · Leonardo Temporal`} about={project.headline[lang]}>
+  <main id="main" class="case">
+    <div class="opening">
+      <a class="up" href={`${home}#work`}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 11H4m6-6-6 6 6 6"/></svg>{tr("Proyectos","Projects")}</a>
+      <h1 style={`--vt:case-${project.id}${project.title.startsWith("T") ? ";--edge:-.018em" : ""}`}>{project.title}</h1>
+      <p class="headline">{project.headline[lang]}</p>
+      <div class="sheet">
+        <p><b>{project.state[lang]}</b><span>{project.stack}</span></p>
+        {project.url && <a class="external" href={project.url}>{tr("Visitar","Visit")} {project.title}</a>}
+      </div>
+    </div>
+    <section class="split idea">
+      <h2>{tr("La idea","The idea")}</h2>
+      <div>{project.idea.map(text => <p>{text[lang]}</p>)}</div>
+    </section>
+    <section class="journey">
+      <h2>{tr("Cómo funciona","How it works")}</h2>
+      <div class="walk">
+        <div class="view"><Scene kind={project.id} {en} last={project.steps.length}/></div>
+        <ol>{project.steps.map(step => <li class="step"><h3>{step.title[lang]}</h3><p>{step.text[lang]}</p></li>)}</ol>
+      </div>
+    </section>
+    <section class="split">
+      <h2>{tr("Lo que incluye","What it includes")}</h2>
+      <dl class="includes">{project.includes.map(item => <div><dt>{item.title[lang]}</dt><dd>{item.text[lang]}</dd></div>)}</dl>
+    </section>
+    <section class="split">
+      <h2>{tr("Decisiones que tomé","Decisions I made")}</h2>
+      <dl class="choices">{project.decisions.map(item => <div><dt>{item.title[lang]}</dt><dd>{item.text[lang]}</dd></div>)}</dl>
+    </section>
+    <section>
+      <h2>{tr("Lo que medí","What I measured")}</h2>
+      <ul class="figures">{project.figures.map(item => <li><strong>{item.value[lang]}</strong><span>{item.text[lang]}</span></li>)}</ul>
+      <p class="measured">{project.measured[lang]}</p>
+    </section>
+    <section class="split" id="today">
+      <h2>{tr("Cómo va hoy","Where it stands")}</h2>
+      <div><p class="stands">{project.today[lang]}</p></div>
+    </section>
+    <section class="split" id="contact">
+      <h2>{tr("¿Hablamos?","Let’s talk")}</h2>
+      <div>
+        <a class="email" href={`mailto:${email}`}>{email}</a>
+        <div class="actions"><a class="primary" href={`/cv/leonardo-${lang}.pdf`} download>{tr("Descargar CV","Download résumé")}</a><a class="external" href="https://www.linkedin.com/in/leonardo-temporal-8774a9458/">LinkedIn</a></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a class="next" href={`${en ? "/en" : ""}/${next.slug}/`}><span>{tr("Siguiente proyecto","Next project")}</span><b><VariableProximity label={next.title} style={{whiteSpace:"normal"}} fromFontVariationSettings="'wght' 780, 'wdth' 118" toFontVariationSettings="'wght' 900, 'wdth' 125" radius={230} falloff="gaussian" smoothing={.25} client:media="(hover: hover) and (prefers-reduced-motion: no-preference)"/></b></a>
+    <div class="end"><span>© 2026 Leonardo Temporal</span><a href="#main">{tr("Volver arriba","Back to top")}</a></div>
+  </footer>
+  <script>
+    import { setupWalk } from "./scripts/walk";
+    setupWalk(document.querySelector<HTMLElement>(".walk")!);
+  </script>
+</Layout>

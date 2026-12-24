@@ -1,0 +1,109 @@
+/* Featured projects: the result in words on one side, drawn on the other. Resting styles are the finished drawing; animations only add the way there. */
+.featured summary{grid-template:"name art" auto "result art" auto "stack art" auto "toggle art" 1fr/minmax(0,1fr) minmax(0,1.08fr);gap:0 clamp(1.5rem,3.5vw,4rem);padding:0;padding-left:clamp(1.25rem,2.8vw,3rem);min-height:clamp(18rem,25vw,31rem);overflow:clip}
+.featured[open] summary{border-radius:18px 18px 0 0}
+.featured h3{grid-area:name;align-self:end;margin-top:clamp(1.5rem,3vw,3.2rem);font-size:clamp(2rem,3.3vw,4.1rem);line-height:1;font-weight:740;font-stretch:112%;letter-spacing:-.035em}
+.featured .question{grid-area:result;margin-top:1rem;font-size:clamp(1.2rem,1.75vw,2.15rem);line-height:1.3;font-weight:560;letter-spacing:-.012em;text-wrap:balance}
+.featured .stack{grid-area:stack;margin-top:.8rem}
+.featured .toggle{grid-area:toggle;align-self:end;justify-self:start;display:inline-flex;align-items:center;gap:.75rem;margin-block:1.5rem clamp(1.25rem,2.6vw,2.6rem);width:auto;height:48px;padding-inline:1.2rem 1rem;border-radius:12px;font-weight:650}
+.featured .toggle svg{transition:rotate .35s var(--out)}
+.featured[open] .toggle{rotate:none}
+.featured[open] .toggle svg{rotate:45deg}
+.featured .art{grid-area:art;align-self:stretch}
+.featured .story{padding-top:clamp(1.5rem,2.6vw,2.4rem);padding-inline:clamp(1.25rem,2.8vw,3rem)}
+.cases>:nth-child(even of .spotlight-card) .featured summary,.cases>astro-island:nth-of-type(even) .featured summary{grid-template-areas:"art name" "art result" "art stack" "art toggle";grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);padding-inline:0 clamp(1.25rem,2.8vw,3rem)}
+.featured summary{border-radius:18px 18px 0 0}
+.deep{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.9rem;padding-inline:clamp(1.25rem,2.8vw,3rem);border-top:1px solid var(--line);border-radius:0 0 18px 18px;font-size:1.08rem;font-weight:680;text-decoration:none;transition:background .25s,color .25s}
+.deep:hover{background:var(--accent);color:var(--on-accent)}
+.deep:focus-visible{outline-offset:-4px}
+.deep svg{flex:none;transition:translate .35s var(--out)}
+.deep:hover svg{translate:5px 0}
+.also{margin:clamp(2rem,4vw,3.5rem) 0 .5rem;font-size:clamp(1.3rem,1.8vw,1.65rem);font-weight:700;letter-spacing:-.02em}
+
+.art{position:relative;display:grid;place-items:center;overflow:clip;background:var(--soft)}
+.art svg{width:min(100%,44rem);height:auto;padding:clamp(.25rem,1.2vw,1.25rem);overflow:visible}
+.art text{fill:var(--text);font-size:17px;font-weight:600;text-anchor:middle}
+
+.chat{display:flex;flex-direction:column;align-items:flex-start;gap:.65em;width:min(100%,29em);font-size:clamp(1rem,1.2vw,1.45rem);padding:clamp(1.1rem,2vw,2rem)}
+.say{max-width:82%;padding:.6em .95em;border-radius:18px 18px 18px 5px;background:var(--card);line-height:1.4;font-weight:560;transform-origin:0 100%}
+.mine{align-self:flex-end;border-radius:18px 18px 5px 18px;background:var(--accent);color:var(--on-accent);transform-origin:100% 100%}
+
+.ticket{fill:#f4f0e5}
+.art .ink{fill:#23241f;font-size:16px;text-anchor:start}
+.art .end{text-anchor:end}
+.art .mark{fill:var(--ok);opacity:.55}
+[data-theme=light] .art .mark{opacity:.3}
+.light{stroke:var(--accent);stroke-width:4;stroke-linecap:round;opacity:0}
+.wire{fill:none;stroke:var(--line);stroke-width:4;stroke-linecap:round}
+.person{transform-origin:244px 146px}
+.person circle{fill:var(--accent)}
+.person path{fill:none;stroke:var(--on-accent);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.art .shelf{font-size:16px;text-anchor:start}
+.room{fill:var(--card)}
+.full{fill:var(--ok);transform-origin:300px 0}
+.first{opacity:0}
+
+.lane{fill:var(--card)}
+.art .hour{fill:var(--sub);text-anchor:end}
+.ana rect{fill:var(--accent)}
+.luis rect{fill:var(--held)}
+.art .ana text{fill:var(--on-accent)}
+.art .luis text{fill:var(--base)}
+.clash{fill:none;stroke:var(--bad);stroke-width:3;opacity:0}
+.taken{opacity:0}
+
+.yes{fill:var(--ok)}.ask{fill:var(--held)}.no{fill:var(--bad)}
+.sums text{text-anchor:start}
+.art .n{font-size:32px;font-weight:740;letter-spacing:-.03em}
+.art .s{fill:var(--sub);font-size:16px;font-weight:560}
+
+/* Paused on the first frame until the drawing is in view. */
+.play *{animation-play-state:paused!important}
+.play.on *{animation-play-state:running!important}
+.play .say{animation:say .5s var(--out) both}
+.play .say:nth-child(1){animation-delay:.15s}.play .say:nth-child(2){animation-delay:1.1s}.play .say:nth-child(3){animation-delay:2.2s}.play .say:nth-child(4){animation-delay:3.1s}
+@keyframes say{from{opacity:0;transform:translateY(14px) scale(.86)}}
+.play .light{animation:light 1.7s .2s both}
+@keyframes light{0%{opacity:0}10%,88%{opacity:1}100%{opacity:0;transform:translateY(190px)}}
+.play .mark{animation:show .35s calc(.55s + var(--i)*.42s) both}
+.play .person{animation:person .6s 2.4s var(--out) both}
+@keyframes person{from{opacity:0;transform:scale(.3)}}
+.play .full{animation:full .9s calc(3s + var(--i)*.16s) var(--out) both}
+@keyframes full{from{transform:scaleX(var(--from))}}
+.play .first{animation:first 2.5s both}
+@keyframes first{0%,92%{opacity:1}}
+.play .then{animation:show .35s 2.6s both}
+@keyframes show{from{opacity:0}}
+.play .ana{animation:ana 1s .3s var(--out) both}
+@keyframes ana{from{opacity:0;transform:translate(150px,-120px)}}
+.play .luis{animation:luis 3.4s .5s both}
+@keyframes luis{0%{opacity:0;transform:translate(330px,60px);animation-timing-function:cubic-bezier(.2,.7,.3,1)}28%{opacity:1;transform:translate(160px,-68px)}32%{transform:translate(172px,-68px)}36%{transform:translate(164px,-68px)}40%,66%{transform:translate(168px,-68px);animation-timing-function:cubic-bezier(.65,0,.35,1)}100%{transform:none}}
+.play .clash{animation:clash 1.5s 1.35s both}
+@keyframes clash{0%,100%{opacity:0}15%,75%{opacity:1}}
+.play .art-glowsync .taken{opacity:0}
+.play .yes,.play .ask,.play .no{animation:sort 1.25s calc(.9s + var(--w)) cubic-bezier(.65,0,.35,1) both}
+@keyframes sort{0%{fill:var(--sub);transform:translate(var(--x),var(--y))}45%{fill:var(--sub)}}
+.play .sums{animation:show .5s 2.7s both}
+
+@media(max-width:900px){
+  .featured summary.featured summary,.featured summary,.cases>astro-island:nth-of-type(even) .featured summary{grid-template:"name toggle" auto "result result" auto "stack stack" auto "art art" auto/minmax(0,1fr) 44px;min-height:0;gap:0;padding:0}
+  .featured h3,.featured .question,.featured .stack{margin-left:clamp(1.15rem,2.2vw,2rem)}
+  .featured .question{margin-right:1.15rem}
+  .featured h3{margin-top:1.4rem;align-self:center}
+  .featured .toggle{width:44px;height:44px;margin:1.2rem 0 0 -1.15rem;padding:0;justify-content:center;border-radius:50%;align-self:center}
+  .more{display:none}
+  .featured .art{margin-top:1.25rem;min-height:15rem}
+}
+@media(max-width:760px){
+  .also{margin:3.5rem 0 0}
+  .featured summary.featured summary,.featured summary{padding:0}
+  .featured h3,.featured .question,.featured .stack{margin-left:1.4rem}
+  .featured h3{margin-top:1.75rem;font-size:clamp(1.6rem,8vw,2rem)}
+  .featured .question{margin-top:1.25rem;margin-right:1.4rem}
+  .featured .stack{margin-top:1rem}
+  .featured .toggle{margin:1.6rem 0 0 -1.4rem}
+  .featured .art{margin-top:2rem;min-height:16rem}
+  .featured .story{padding:2rem 1.4rem}
+  .deep{min-height:4.25rem;padding-inline:1.4rem}
+  .chat{gap:1rem;padding:1.75rem 1.4rem}
+  .say{padding:.7rem 1rem}
+}

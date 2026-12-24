@@ -1,0 +1,6 @@
+---
+import Case from "../Case.astro";
+import { projects } from "../projects";
+export const getStaticPaths = () => projects.map(project => ({ params: { project: project.slug }, props: { project } }));
+---
+<Case lang="es" project={Astro.props.project}/>

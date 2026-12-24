@@ -1,0 +1,93 @@
+@font-face{font-family:"Archivo";src:url("./fonts/archivo.woff2") format("woff2");font-weight:400 900;font-stretch:100% 125%;font-display:swap}
+:root{
+  --base:#0a1013;--card:#10181c;--soft:#17232a;--text:#f1f5f2;--sub:#a9b8bb;--line:#2b3a41;
+  --accent:#adf7bf;--on-accent:#07130c;--ok:#adf7bf;--bad:#ff8f66;--held:#7fbcff;
+  /* One margin for the whole site: menu, cover and sections share their edges up to very wide monitors, where all of it is centred. */
+  --gutter:max(clamp(1.25rem,4.4vw,7rem),(100vw - 118rem)/2);--out:cubic-bezier(.16,1,.3,1);
+  --code:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;
+  /* Grows gently on large monitors and still follows the browser's own text size. */
+  font:450 clamp(1rem,.7rem + .36vw,1.5rem)/1.6 "Archivo",Arial,sans-serif;
+  color-scheme:dark;background:var(--base);color:var(--text);
+  interpolate-size:allow-keywords;-webkit-text-size-adjust:100%;scroll-padding-top:5rem;
+}
+:root[data-theme=light]{
+  --base:#f3f7f3;--card:#fbfdfb;--soft:#e2ebe4;--text:#0f1e20;--sub:#415356;--line:#c3d0cb;
+  --accent:#05603f;--on-accent:#f3f7f3;--ok:#0a7a52;--bad:#c73d0c;--held:#1f5fb8;color-scheme:light;
+}
+@media(prefers-reduced-motion:no-preference){:root{scroll-behavior:smooth}}
+html,body{overflow-x:clip;scrollbar-color:var(--sub) var(--base)}
+*{box-sizing:border-box}
+body,h1,h2,h3,h4,p,dl,dd,figure,pre{margin:0}
+h1,h2,h3{overflow-wrap:anywhere;min-width:0;text-wrap:balance}
+p,dd,li span{text-wrap:pretty}
+a{color:inherit;text-underline-offset:.24em;text-decoration-thickness:1px}
+button,a,summary,label{touch-action:manipulation}
+button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+::selection{color:var(--on-accent);background:var(--accent)}
+.skip{position:absolute;left:1rem;top:-6rem;padding:.75rem 1rem;background:var(--base);z-index:9}
+.skip:focus{top:.5rem}
+.external::after{content:"";display:inline-block;width:.68em;height:.68em;margin-left:.4em;background:currentColor;clip-path:polygon(12% 0,100% 0,100% 88%,87% 88%,87% 23%,9% 100%,0 91%,77% 13%,12% 13%)}
+
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:1.5rem;height:4.75rem;margin-bottom:-4.75rem;padding-inline:var(--gutter)}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--base);border-bottom:1px solid var(--line);opacity:0;transition:opacity .25s}
+header.named::before{opacity:1}
+.brand{display:flex;align-items:center;gap:.7rem;min-height:44px;text-decoration:none;font-weight:700;letter-spacing:-.015em;white-space:nowrap}
+.brand span{clip-path:inset(0 100% 0 0);transition:clip-path .5s var(--out)}
+.named .brand span,.brand:focus-visible span{clip-path:inset(0)}
+.mark{flex:none;overflow:visible;fill:var(--ok)}
+.mark .apart{fill:var(--bad);transition:transform .5s var(--out)}
+@media(prefers-reduced-motion:no-preference){nav{transition:opacity .25s,visibility .25s}}
+.brand:hover .apart{transform:translate(-4px,5px)}
+nav{position:fixed;z-index:6;top:0;right:calc(var(--gutter) + 88px + clamp(1rem,2.2vw,2.2rem));height:4.75rem;display:flex;align-items:center;gap:clamp(1rem,2.2vw,2.2rem)}
+nav a,.settings a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;font-weight:580;white-space:nowrap}
+nav a:hover,.settings a:hover{color:var(--accent)}
+.settings{display:flex;align-items:center;margin-left:auto}
+.settings>*{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.settings button:hover{background:var(--soft)}
+.moon,[data-theme=light] .sun{display:none}
+[data-theme=light] .moon{display:block}
+
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin-top:1.4rem;font-weight:650}
+.actions a{display:inline-flex;align-items:center;gap:.65rem;min-height:48px;padding-inline:1.3rem;border-radius:12px;text-decoration:none;white-space:nowrap}
+.actions .external{gap:0}
+.primary{background:var(--accent);color:var(--on-accent)}
+.primary:hover{background:var(--text);color:var(--base)}
+.secondary{background:var(--base);box-shadow:inset 0 0 0 1px var(--line)}
+.secondary:hover{box-shadow:inset 0 0 0 1px var(--text)}
+.actions .plain{padding-inline:.5rem}
+.plain:hover{color:var(--accent)}
+.actions a:active{transform:translateY(1px)}
+
+@media(max-width:760px){
+  header{height:4rem;margin-bottom:-4rem;gap:.5rem}
+  /* Within reach of the thumb; the top row has no room for four links. */
+  nav{inset:auto auto auto 50%;height:auto;bottom:max(.75rem,env(safe-area-inset-bottom));translate:-50% 0;margin:0;gap:0;padding:.15rem .3rem;border-radius:16px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 10px 28px -10px rgb(0 0 0/.55)}
+  nav a{padding-inline:clamp(.5rem,2.6vw,.85rem);font-size:clamp(.8rem,3.7vw,.95rem)}
+  /* On the cover it would sit over the results of the threshold, so it arrives with the header. */
+  header:not(.named)+nav{visibility:hidden;opacity:0}
+  body{padding-bottom:5rem}
+  .actions{gap:.6rem}
+  .actions a{padding-inline:1.1rem}
+}
+@media print{
+  :root,:root[data-theme]{--base:#fff;--card:#fff;--text:#000;--sub:#333;--line:#bbb;--accent:#05603f;color-scheme:light;font-size:10pt}
+  header,nav,canvas,.study,.signature,.agent-relay,.toggle,footer{display:none!important}
+  .agent-panel[hidden]{display:block!important}
+  details::details-content{content-visibility:visible!important;block-size:auto!important}
+}
+
+/* Diagonal sweep between themes. Pattern by rudrodip (theme-toggle-effect, MIT); scripts/theme.ts ends it once the screen is covered. */
+::view-transition-new(root){
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='20.5' y2='20.5' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='white'/%3E%3Cstop offset='0.85' stop-color='white'/%3E%3Cstop offset='0.95' stop-color='white' stop-opacity='0'/%3E%3Cstop offset='1' stop-color='white' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0H40L0 40V0Z' fill='url(%23g)'/%3E%3C/svg%3E") 0 0/0 no-repeat;
+  animation:theme-sweep 1.5s both;
+}
+::view-transition-old(root){z-index:-1;animation:theme-sweep 1.5s both}
+@keyframes theme-sweep{to{mask-size:230vmax}}
+
+/* Between pages (switched on in Layout.astro): a short fade, while the title of the card grows into the title of the page. */
+:root:active-view-transition-type(page) [style*="--vt"]{view-transition-name:var(--vt)}
+:root:active-view-transition-type(page)::view-transition-new(root){mask:none;animation:page-in .4s both}
+:root:active-view-transition-type(page)::view-transition-old(root){z-index:auto;animation:page-in .25s reverse both}
+:root:active-view-transition-type(page)::view-transition-group(*){animation-duration:.5s;animation-timing-function:var(--out)}
+@keyframes page-in{from{opacity:0}}
